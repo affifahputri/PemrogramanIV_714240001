@@ -1,0 +1,133 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'user.dart';
+
+class DataService {
+  final Dio dio = Dio(
+    BaseOptions(
+      baseUrl: 'https://reqres.in/api',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'x-api-key': 'free_user_3MsKReKQXoLf7NE5JFJ45F2uwdf', // WAJIB BERISI API KEY
+      },
+    ),
+  );
+
+  Future<dynamic> getUsers() async {
+    try {
+      final res = await dio.get('/users');
+
+      debugPrint('STATUS: ${res.statusCode}');
+      debugPrint('DATA  : ${res.data}');
+      return res.data;
+    } catch (e) {
+      debugPrint('ERROR: $e');
+      return null;
+    }
+  }
+
+  Future<UserCreate?> postUser(UserCreate user) async {
+    try {
+      final response = await dio.post(
+        '/users',
+        data: user.toMap(),
+      );
+
+      debugPrint('STATUS: ${response.statusCode}');
+      debugPrint('DATA  : ${response.data}');
+
+      // ReqRes biasanya mengembalikan 201 (Created) untuk POST create user
+      if (response.statusCode == 201) {
+        return UserCreate.fromJson(response.data);
+      }
+
+      return null;
+    } on DioException catch (e) {
+      // Melihat error detail dari server
+      debugPrint('DIO ERROR STATUS: ${e.response?.statusCode}');
+      debugPrint('DIO ERROR DATA  : ${e.response?.data}');
+      return null;
+    } catch (e) {
+      debugPrint('ERROR: $e');
+      return null;
+    }
+  }
+
+  Future<dynamic> putUser(String idUser, String name, String job) async {
+    try {
+      final response = await dio.put(
+        '/users/$idUser',
+        data: {'name': name, 'job': job},
+      );
+
+      debugPrint('STATUS: ${response.statusCode}');
+      debugPrint('DATA  : ${response.data}');
+
+      // ReqRes biasanya mengembalikan 200 (OK) untuk PUT update user
+      if (response.statusCode == 200) {
+        return {
+          'name': response.data['name'],
+          'job': response.data['job'],
+          'updatedAt': response.data['updatedAt'],
+        };
+      }
+
+      return null;
+    } on DioException catch (e) {
+      // Melihat error detail dari server
+      debugPrint('DIO ERROR STATUS: ${e.response?.statusCode}');
+      debugPrint('DIO ERROR DATA  : ${e.response?.data}');
+      return null;
+    } catch (e) {
+      debugPrint('ERROR: $e');
+      return null;
+    }
+  }
+
+  Future<dynamic> deleteUser(String idUser) async {
+    try {
+      final response = await dio.delete('/users/$idUser');
+
+      debugPrint('STATUS: ${response.statusCode}');
+      debugPrint('DATA  : ${response.data}');
+
+      // ReqRes mengembalikan 204 (No Content) untuk DELETE
+      if (response.statusCode == 204) {
+        return 'Delete user success'; // Mengembalikan string karena di reqres response nya null
+      }
+
+      return null;
+    } on DioException catch (e) {
+      // Melihat error detail dari server
+      debugPrint('DIO ERROR STATUS: ${e.response?.statusCode}');
+      debugPrint('DIO ERROR DATA  : ${e.response?.data}');
+      return null;
+    } catch (e) {
+      debugPrint('ERROR: $e');
+      return null;
+    }
+  }
+
+  Future<Iterable<User>?> getUserModel() async {
+    try {
+      final response = await dio.get('/users');
+
+      if (response.statusCode == 200) {
+        final users = (response.data['data'] as List)
+            .map((user) => User.fromJson(user))
+            .toList();
+        return users;
+      }
+
+      return null;
+    } on DioException catch (e) {
+      debugPrint('DIO ERROR STATUS: ${e.response?.statusCode}');
+      debugPrint('DIO ERROR DATA  : ${e.response?.data}');
+      return null;
+    } catch (e) {
+      debugPrint('ERROR: $e');
+      return null;
+    }
+  }
+}
