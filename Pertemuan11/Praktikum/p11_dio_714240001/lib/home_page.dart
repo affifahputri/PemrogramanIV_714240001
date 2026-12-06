@@ -19,6 +19,7 @@ class _HomePageState extends State<HomePage> {
   String _result = '-';
   List<User> _users = [];
   UserCreate? usCreate;
+  UserUpdate? usUpdate;
 
   @override
   void dispose() {
@@ -114,13 +115,17 @@ class _HomePageState extends State<HomePage> {
                           displaySnackbar('Semua field harus diisi');
                           return;
                         }
-                        final res = await _dataService.putUser(
+                        final updateModel = UserUpdate(
+                          name: _nameCtl.text,
+                          job: _jobCtl.text,
+                        );
+                        UserUpdate? res = await _dataService.putUser(
                           '3',
-                          _nameCtl.text,
-                          _jobCtl.text,
+                          updateModel,
                         );
                         setState(() {
                           _result = res.toString();
+                          usUpdate = res;
                         });
                         _nameCtl.clear();
                         _jobCtl.clear();
@@ -165,6 +170,8 @@ class _HomePageState extends State<HomePage> {
                       setState(() {
                         _result = '-';
                         _users.clear();
+                        usCreate = null;
+                        usUpdate = null;
                       });
                     },
                     child: const Text('Reset'),
@@ -215,9 +222,13 @@ class _HomePageState extends State<HomePage> {
         if (usCreate != null)
           UserCard(
             usrCreate: usCreate!,
-          )
-        else
-          const Text('no data'),
+          ),
+        if (usCreate != null && usUpdate != null) const SizedBox(height: 8.0),
+        if (usUpdate != null)
+          UserUpdateCard(
+            usrUpdate: usUpdate!,
+          ),
+        if (usCreate == null && usUpdate == null) const Text('no data'),
       ],
     );
   }
